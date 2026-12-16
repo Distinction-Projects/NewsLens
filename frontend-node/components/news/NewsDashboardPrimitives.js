@@ -16,6 +16,14 @@ export function PageIntro({ summary }) {
   );
 }
 
+export function ScrollableTable({ label, children }) {
+  return (
+    <div className="table-scroll" role="region" aria-label={label} tabIndex={0}>
+      <table className="news-table compact">{children}</table>
+    </div>
+  );
+}
+
 export function DataModeControls({ searchParams, extraParams = {} }) {
   const dataMode = normalizeDataMode(searchParams);
   const snapshotDateValue = selectedSnapshotDateValue(searchParams);

@@ -112,6 +112,9 @@ export function isTruthyQueryValue(raw) {
 
 export function queryLimit(searchParams, key, fallback, min = 1, max = 500) {
   const raw = getQueryParam(searchParams, key);
+  if (!raw) {
+    return fallback;
+  }
   const parsed = Number(raw);
   if (!Number.isFinite(parsed)) {
     return fallback;

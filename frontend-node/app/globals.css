@@ -517,6 +517,8 @@ code {
 }
 
 .stat-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
   border: 1px solid rgba(70, 101, 143, 0.24);
   border-radius: 14px;
   padding: 12px;

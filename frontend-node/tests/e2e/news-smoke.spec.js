@@ -156,6 +156,15 @@ test("home and news navigation fit a narrow screen", async ({ page, baseURL }) =
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(false);
 });
 
+test("digest defaults to twenty results and preserves explicit limits", async ({ page, baseURL }) => {
+  test.skip(!process.env.PLAYWRIGHT_START_FASTAPI, "Requires the fixture-backed API.");
+  for (const [query, expected] of [["", "20"], ["?limit=", "20"], ["?limit=invalid", "20"], ["?limit=10", "10"], ["?limit=0", "1"], ["?limit=999", "200"]]) {
+    await gotoWithRetry(page, `${baseURL}/news/digest${query}`);
+    await expect(page.getByRole("spinbutton", { name: "Limit", exact: true })).toHaveValue(expected);
+    await expect(page.getByRole("heading", { name: "API Error" })).toHaveCount(0);
+  }
+});
+
 test("news scraped route shows raw payload explorer controls", async ({ page, baseURL }) => {
   await gotoWithRetry(page, `${baseURL}/news/scraped`);
   await expect(page.getByRole("heading", { name: "News Scraped" })).toBeVisible();
@@ -348,6 +357,14 @@ test("chart-heavy pages render completed Plotly charts when API is available", a
 
     await expect(page.locator(".plotly-chart .js-plotly-plot").first()).toBeVisible({ timeout: 15_000 });
     await expect(page.locator(".plotly-chart .main-svg").first()).toBeVisible();
+    if (process.env.PLAYWRIGHT_START_FASTAPI && ["/news/lens-pca", "/news/source-effects"].includes(path)) {
+      for (const width of [1280, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+        expect(await page.locator("table.news-table").evaluateAll((tables) => tables.every(table => table.closest(".table-scroll")))).toBe(true);
+      }
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
   }
 });
 
