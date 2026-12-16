@@ -2,23 +2,25 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { getNewsPage, NEWS_PAGE_GROUPS, newsPageLabel } from "../../lib/newsPages";
+import { getNewsPage, NEWS_PAGE_GROUPS, newsPageHeading, newsPageLabel } from "../../lib/newsPages";
 
-const QUICK_LINKS = ["digest", "tags", "group-latent-space", "trends", "sources"];
+const QUICK_LINKS = ["digest", "tags", "lens-matrix", "group-latent-space", "trends"];
 
 export default function NewsNavigation() {
   const pathname = usePathname();
+  if (pathname === "/news") return null;
 
   function pageLink(slug, closeMenu = false) {
     const page = getNewsPage(slug);
-    const href = `/news/${slug}`;
+    const path = `/news/${slug}`;
+    const href = !closeMenu && slug === "group-latent-space" ? `${path}?group_type=tag#topic-map` : path;
     return (
       <Link
         key={slug}
         href={href}
         prefetch={false}
-        aria-label={page.title}
-        aria-current={pathname === href ? "page" : undefined}
+        aria-label={newsPageHeading(page)}
+        aria-current={pathname === path ? "page" : undefined}
         onClick={closeMenu ? (event) => event.currentTarget.closest("details").removeAttribute("open") : undefined}
       >
         {newsPageLabel(page)}
@@ -30,7 +32,7 @@ export default function NewsNavigation() {
     <nav className="news-navigation" aria-label="News navigation">
       <div className="news-quick-links">
         <Link href="/news" aria-current={pathname === "/news" ? "page" : undefined}>
-          All news
+          Explore
         </Link>
         {QUICK_LINKS.map((slug) => pageLink(slug))}
       </div>

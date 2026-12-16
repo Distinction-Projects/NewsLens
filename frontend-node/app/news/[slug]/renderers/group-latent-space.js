@@ -162,9 +162,9 @@ function tagLensPcaChart(tagLensPca, selectedGroup) {
       }
     ],
     layout: {
-      title: "Tag Mean Lens Profiles in PCA Space, Colored by Cluster",
-      xaxis: { title: "PC1" },
-      yaxis: { title: "PC2" }
+      title: { text: "Tag Lens Profiles<br>Colored by Cluster", x: 0.04, y: 0.92, font: { size: 15 } },
+      xaxis: { title: { text: "PC1" }, automargin: true },
+      yaxis: { title: { text: "PC2" }, automargin: true }
     }
   };
 }
@@ -195,22 +195,24 @@ function NearestGroupsTable({ selectedGroup }) {
     return <EmptyState>No nearest-neighbor rows available for this group.</EmptyState>;
   }
   return (
-    <table className="news-table compact">
-      <thead>
-        <tr>
-          <th>Neighbor</th>
-          <th>PCA Distance</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={String(row.group_key || row.group)}>
-            <td>{row.group || "Unknown"}</td>
-            <td>{formatDecimal(row.distance_pca, 3)}</td>
+    <div className="table-scroll" role="region" aria-label="Nearby groups" tabIndex={0}>
+      <table className="news-table compact">
+        <thead>
+          <tr>
+            <th>Neighbor</th>
+            <th>PCA Distance</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={String(row.group_key || row.group)}>
+              <td>{row.group || "Unknown"}</td>
+              <td>{formatDecimal(row.distance_pca, 3)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -221,16 +223,18 @@ function CountTable({ title, rows }) {
   return (
     <div>
       <h4>{title}</h4>
-      <table className="news-table compact">
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.label}>
-              <th>{row.label}</th>
-              <td>{formatNumber(row.count)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="table-scroll" role="region" aria-label={`${title} composition`} tabIndex={0}>
+        <table className="news-table compact">
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.label}>
+                <th>{row.label}</th>
+                <td>{formatNumber(row.count)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -481,35 +485,37 @@ export async function render(searchParams) {
           <StatCard label="Lenses" value={formatNumber(tagLensPca.n_lenses)} />
         </div>
         {tagProfileRows.length === 0 || tagProfileChart.data[0].x.length === 0 ? (
-          <EmptyState>No tag lens-profile PCA coordinates available.</EmptyState>
+          <div id="topic-map"><EmptyState>No tag lens-profile PCA coordinates available.</EmptyState></div>
         ) : (
           <>
-            <div className="chart-grid">
+            <div className="chart-grid" id="topic-map">
               <PlotlyChart data={tagProfileChart.data} layout={tagProfileChart.layout} />
-              <table className="news-table compact">
-                <thead>
-                  <tr>
-                    <th>Tag</th>
-                    <th>Articles</th>
-                    <th>Sources</th>
-                    <th>Cluster</th>
-                    <th>PC1</th>
-                    <th>PC2</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tagProfileRows.slice(0, 18).map((row) => (
-                    <tr key={String(row.tag_key || row.tag)}>
-                      <td>{row.tag || "Unknown"}</td>
-                      <td>{formatNumber(row.n_articles)}</td>
-                      <td>{formatNumber(row.n_sources)}</td>
-                      <td>{row.cluster_label || "n/a"}</td>
-                      <td>{formatDecimal(row.pc1, 3)}</td>
-                      <td>{formatDecimal(row.pc2, 3)}</td>
+              <div className="table-scroll" role="region" aria-label="Tag map values" tabIndex={0}>
+                <table className="news-table compact">
+                  <thead>
+                    <tr>
+                      <th>Tag</th>
+                      <th>Articles</th>
+                      <th>Sources</th>
+                      <th>Cluster</th>
+                      <th>PC1</th>
+                      <th>PC2</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {tagProfileRows.slice(0, 18).map((row) => (
+                      <tr key={String(row.tag_key || row.tag)}>
+                        <td>{row.tag || "Unknown"}</td>
+                        <td>{formatNumber(row.n_articles)}</td>
+                        <td>{formatNumber(row.n_sources)}</td>
+                        <td>{row.cluster_label || "n/a"}</td>
+                        <td>{formatDecimal(row.pc1, 3)}</td>
+                        <td>{formatDecimal(row.pc2, 3)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
             <div className="subsection-block">
               <h3>Component-Defining Tags</h3>

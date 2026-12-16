@@ -16,6 +16,24 @@ Use this file as persistent state for daily incremental agent runs.
 - Backlog source: `docs/BACKLOG.md`.
 
 ## Last Run
+- Date: 2026-12-15
+- Status: release in progress, approved by the user. RSS publication repairs merged in RSS_Feeds PRs #26 and #27. Standard daily verification run: https://github.com/Distinction-Projects/RSS_Feeds/actions/runs/49679756991. Live verification must finish before calling this release healthy.
+- Publication was blocked by quarantined review articles exceeding a two-item intake gate. The publisher already excludes non-ready articles. Quarantine now permits at most eight items AND 10% of ready-plus-review items, rejects empty eligible collections, and uses the same absolute ceiling for blocked requests. Content-type and successful-scrape gates remain unchanged. RSS tests (123), lint, formatting, typing and both PR checks passed. The first verification run exposed the inconsistent blocked-request cap; it was fixed, not bypassed with a manual override.
+- Usability changes below are being released without route or analytics changes. Final production build, all 467 backend tests, 9 discovery tests, 8 freshness tests, 25 renderer guards, 40 offline browser checks, and 14 fixture-backed chart/mobile checks pass.
+- Split the 25-route browser sweep into independent tests with explicit 10-second navigation timeouts and one retry. Offline checks exposed failed background health revalidation that could interrupt Next response streaming; freshness requests now use bounded, uncached reads. Chart-data caching is unchanged. Both browser suites pass after the fix.
+
+## Usability Pass Being Released
+- Date: 2026-11-05
+- Status: local usability pass implemented; not committed, pushed, or deployed. The previous publication-recovery release below remains the live version.
+- Home and Explore now prioritize four question-led visual cards: topic attention, source framing, topic relationships, and changes over time. Previews use existing backend fields and saved annotations, not fabricated points or browser screenshots.
+- Added direct topic-to-article shortcuts, plain-language names for the four featured views, and a brief lens explanation. All 25 routes remain available in the collapsed research-view directory and individual-page navigation.
+- Main navigation now prioritizes Articles and Explore. Model evaluation and text analysis remain available from the homepage's research-tool links. Removed duplicate secondary navigation from Explore only.
+- The topic-map shortcut opens tag mode at the actual tag-profile chart. Fixed its explicit PC1/PC2 labels and title spacing; wrapped previously uncontained tables in keyboard-accessible scrolling regions.
+- Preview requests have a three-second timeout and honest unavailable states. Temporal previews preserve missing-date gaps; lens previews explicitly identify the scored subset and potential topic confounding. No analytics, API, ingestion, or scoring behavior changed, and no paid AI calls were made.
+- Validation: 9 discovery tests, 8 freshness tests, all 25 renderer guards, 14 fixture-backed browser checks (one redundant route sweep skipped), all 15 fallback/browser checks, the Next production build, and `git diff --check` pass. Both browser suites were rerun after the final navigation and mobile fixes. Backend tests were not rerun for this UI-only pass.
+- Inspected desktop (1440px) and phone (390px/360px) layouts against the saved production snapshot dated `2026-11-05T23:01:33Z`; all four previews populate. Home/Explore and the real tag-map page have no horizontal overflow. The map shortcut lands on the chart, not the diagnostic cards. Screenshots are local ignored artifacts under `output/playwright/discovery-*`.
+
+## Previous Release
 - Date: 2026-11-05
 - Status: publication recovered, both production schedules active, app pushed/merged and deployed successfully.
 - Replaced the repeated news hero/directory with compact navigation and grouped views. Simplified the homepage/news index, added feed-date/staleness visibility, and fixed mobile filter/table layout. Routes and analytics remain unchanged.
@@ -33,7 +51,9 @@ Use this file as persistent state for daily incremental agent runs.
 - The older Homebrew build-startup problem is not currently reproduced; the installed Node toolchain builds successfully.
 
 ## Next Concrete Step
-- Review the first normal daily run (up to 72 sources, three items/feed and eight scoring items), then its downstream deployment. Today's live proof used the smaller recovery cap; do not claim the full scheduled workload was tested.
+- Complete the approved release: verify normal daily publication, merge/push usability changes, deploy, confirm fresh precomputed stats with no dynamic fallback, and inspect live desktop/mobile charts.
+- Continue making individual chart pages visual-first, with advanced diagnostics secondary. Review feed transport warnings separately rather than admitting incomplete articles.
+- Deployment logs flag an outdated Next.js dependency. Plan a supported-version/security dependency upgrade as a separate tested change; this release does not claim to resolve dependency advisories.
 - Plan durable storage of question-level scoring records outside expiring Actions caches. Publication now preserves existing aggregate annotations, but that is not a replacement for a persistent raw-score/audit store. Do not bulk-rescore without a separate decision.
 
 ## Notes For Future Agents

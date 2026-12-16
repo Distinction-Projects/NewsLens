@@ -474,6 +474,8 @@ code {
 }
 
 .table-scroll {
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   overflow-y: visible;
   padding-bottom: 4px;
@@ -756,44 +758,62 @@ code {
   line-height: 1.1;
 }
 
-.news-start-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 32px;
-}
-
-.news-start-card {
-  display: block;
-  position: relative;
-  padding: 22px;
+.news-discovery { margin: 28px 0; }
+.discovery-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; margin-bottom: 18px; }
+.discovery-heading h2 { font-size: clamp(1.6rem, 3vw, 2rem); margin: 6px 0 0; }
+.discovery-date { max-width: 320px; font-size: 0.85rem; line-height: 1.5; margin: 0; }
+.discovery-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.discovery-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(18px, 2vw, 26px);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(29, 57, 64, 0.48), var(--surface-soft) 55%);
   color: var(--text-main);
   text-decoration: none;
-  background: linear-gradient(150deg, rgba(24, 49, 59, 0.75), var(--surface-soft));
+  transition: border-color 150ms ease, background 150ms ease;
 }
-
-.news-start-card:hover {
-  border-color: var(--accent-soft);
-}
-
-.news-start-card h2 {
-  font-size: 1.25rem;
-  line-height: 1.3;
-  margin: 10px 0;
-}
-
-.news-start-card p {
-  font-size: 0.93rem;
-  line-height: 1.5;
-  margin-bottom: 20px;
-}
-
-.news-start-arrow {
-  color: var(--accent-soft);
-  font-size: 1.4rem;
-}
+.discovery-card:hover { border-color: var(--accent-soft); background-color: rgba(39, 75, 80, 0.16); }
+.discovery-card-label { color: var(--accent-soft); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.discovery-card h3 { font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.35; margin: 10px 0 8px; }
+.discovery-card > p { color: var(--text-soft); font-size: 0.94rem; line-height: 1.55; min-height: 2.9em; margin: 0; }
+.discovery-preview { display: grid; align-items: center; min-height: 220px; margin: 14px 0 8px; padding: 8px 0; border-top: 1px solid rgba(70, 101, 143, 0.24); border-bottom: 1px solid rgba(70, 101, 143, 0.24); }
+.discovery-preview-missing { color: var(--text-muted); line-height: 1.6; max-width: 28ch; }
+.discovery-preview-caption { display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--text-muted); font-size: 0.78rem; line-height: 1.5; margin-top: 12px; }
+.discovery-open { color: var(--text-soft); font-weight: 600; font-size: 0.9rem; margin-top: 6px; }
+.discovery-open > span { color: var(--accent-soft); margin-left: 6px; }
+.discovery-bars { display: grid; gap: 10px; }
+.discovery-bar-row { display: grid; grid-template-columns: minmax(60px, 110px) minmax(0, 1fr) 3ch; gap: 10px; align-items: center; font-size: 0.85rem; min-height: 24px; }
+.discovery-bar-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.discovery-bar-row strong { font-size: 0.8rem; text-align: right; font-variant-numeric: tabular-nums; }
+.discovery-bar-track { height: 12px; border-radius: 3px; background: rgba(79, 209, 197, 0.07); }
+.discovery-bar-track > span { display: block; height: 100%; background: var(--accent-soft); border-radius: inherit; }
+.discovery-matrix { display: grid; gap: 6px; }
+.discovery-matrix-row { display: grid; grid-template-columns: minmax(68px, 100px) repeat(4, minmax(0, 1fr)); gap: 5px; align-items: stretch; font-size: 0.73rem; }
+.discovery-matrix-row > span { min-width: 0; padding: 6px 2px; }
+.discovery-matrix-row:first-child { color: var(--text-soft); text-align: center; font-size: 0.68rem; }
+.discovery-source-name { font-size: 0.8rem; overflow-wrap: anywhere; }
+.discovery-source-name small { display: block; color: var(--text-muted); font-size: 0.7rem; margin-top: 3px; }
+.discovery-matrix-cell { display: grid; place-items: center; border-radius: 4px; background: var(--surface-strong); font-size: 0.9rem; font-weight: 600; }
+.discovery-map svg, .discovery-time svg { display: block; width: 100%; height: 178px; max-width: 440px; margin: 0 auto; overflow: visible; }
+.discovery-map text, .discovery-time text { font-family: inherit; font-size: 11px; fill: var(--text-soft); }
+.discovery-grid-line { stroke: rgba(159, 177, 207, 0.2); stroke-width: 1; }
+.discovery-legend-item { display: inline-flex; gap: 5px; align-items: center; }
+.discovery-legend-item i { width: 9px; height: 9px; border-radius: 50%; }
+.discovery-sample-note { max-width: 85ch; color: var(--text-muted); font-size: 0.82rem; line-height: 1.6; margin: 14px 0; }
+.discovery-topic-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 0; }
+.discovery-topic-shortcuts > span { font-weight: 600; font-size: 0.9rem; margin-right: 6px; }
+.discovery-topic-shortcuts a { padding: 9px 12px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-soft); font-size: 0.86rem; text-decoration: none; overflow-wrap: anywhere; }
+.discovery-topic-shortcuts a:hover { border-color: var(--accent-soft); color: var(--text-main); }
+.discovery-about { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px 40px; align-items: start; padding: 24px 0; border-top: 1px solid var(--border); }
+.discovery-about h2 { font-size: 1.25rem; margin: 0 0 10px; }
+.discovery-about p { line-height: 1.65; max-width: 64ch; margin: 0; }
+.discovery-research-links { display: flex; gap: 12px 20px; flex-wrap: wrap; align-content: flex-start; }
+.discovery-research-links a { color: var(--text-soft); padding: 8px 0; text-underline-offset: 5px; }
+.news-all-views { margin-top: 20px; }
+#discovery-heading, #topic-map { scroll-margin-top: 140px; }
 
 .news-page-group {
   margin-bottom: 30px;
@@ -1215,7 +1235,8 @@ code {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .news-start-grid {
+  .discovery-card-grid,
+  .discovery-about {
     grid-template-columns: 1fr;
   }
 
@@ -1223,6 +1244,10 @@ code {
     align-items: flex-start;
     flex-direction: column;
     gap: 8px;
+  }
+
+  .top-nav > .top-nav-links {
+    gap: 4px 6px;
   }
 
   main {

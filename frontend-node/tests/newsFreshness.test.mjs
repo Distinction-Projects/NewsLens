@@ -9,7 +9,8 @@ test("a stale 503 health response retains its timestamp", async () => {
   const fetchImpl = async (url, options) => {
     assert.equal(url, "http://example.test/health/news-freshness");
     assert.ok(options.signal instanceof AbortSignal);
-    assert.equal(options.next.revalidate, 300);
+    assert.equal(options.cache, "no-store");
+    assert.equal(options.next, undefined);
     return Response.json(payload, { status: 503 });
   };
   assert.deepEqual(await fetchNewsFreshness("http://example.test", { fetchImpl }), payload);

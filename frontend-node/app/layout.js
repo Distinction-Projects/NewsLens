@@ -31,15 +31,14 @@ export default function RootLayout({ children }) {
               </span>
               <span className="top-nav-brand-copy">
                 <strong>NewsLens</strong>
-                <small>Research dashboard</small>
+                <small>Compare the coverage</small>
               </span>
             </Link>
             <div className="top-nav-links">
-              <Link href="/news">News</Link>
-              <Link href="/research">Research</Link>
+              <Link href="/news/digest">Articles</Link>
+              <Link href="/news">Explore</Link>
               <Link href="/about">About</Link>
-              <Link href="/evaluation">Evaluation</Link>
-              <Link href="/text">Text</Link>
+              <Link href="/research">Research</Link>
             </div>
           </nav>
         </header>
