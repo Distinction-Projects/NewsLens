@@ -6,20 +6,20 @@ const NEWS_ROUTE_EXPECTATIONS = [
   { path: "/news/sources", heading: "News Sources" },
   { path: "/news/source-influence", heading: "News Source Influence" },
   { path: "/news/lenses", heading: "News Lenses" },
-  { path: "/news/lens-matrix", heading: "News Lens Matrix" },
+  { path: "/news/lens-matrix", heading: "Compare coverage" },
   { path: "/news/lens-correlations", heading: "News Lens Correlations" },
   { path: "/news/lens-pca", heading: "News Lens PCA" },
   { path: "/news/source-differentiation", heading: "News Source Differentiation" },
   { path: "/news/source-effects", heading: "News Source Effects" },
   { path: "/news/event-control", heading: "News Event Control" },
-  { path: "/news/group-latent-space", heading: "News Group Latent Space" },
+  { path: "/news/group-latent-space", heading: "Topic map" },
   { path: "/news/score-lab", heading: "News Score Lab" },
   { path: "/news/lens-explorer", heading: "News Lens Explorer" },
   { path: "/news/lens-by-source", heading: "News Lens by Source" },
   { path: "/news/lens-stability", heading: "News Lens Stability" },
-  { path: "/news/tags", heading: "News Tags" },
+  { path: "/news/tags", heading: "Topic attention" },
   { path: "/news/source-tag-matrix", heading: "News Source Tag Matrix" },
-  { path: "/news/trends", heading: "News Trends" },
+  { path: "/news/trends", heading: "Over time" },
   { path: "/news/scraped", heading: "News Scraped" },
   { path: "/news/workflow-status", heading: "News Workflow Status" },
   { path: "/news/data-quality", heading: "News Data Quality" },
@@ -32,7 +32,7 @@ async function gotoWithRetry(page, url, attempts = 2) {
   let lastError = null;
   for (let i = 0; i < attempts; i += 1) {
     try {
-      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await page.goto(url, { waitUntil: "domcontentloaded", timeout: 10_000 });
       return;
     } catch (error) {
       lastError = error;
@@ -55,21 +55,26 @@ test("news shell routes render", async ({ page, baseURL }) => {
   await expect(
     page.getByRole("heading", { name: "Explore the news" })
   ).toBeVisible();
-  const digestNavLink = page.locator('.news-index-card-grid a[href="/news/digest"]').first();
+  const digestNavLink = page.getByRole("link", { name: "Browse articles", exact: true });
   await expect(digestNavLink).toBeVisible();
   await expect(digestNavLink).toHaveAttribute("href", "/news/digest");
   await gotoWithRetry(page, `${baseURL}/news/digest`);
   await expect(page.getByRole("heading", { name: "News Digest", exact: true })).toBeVisible();
+});
 
-  for (const { path, heading } of NEWS_ROUTE_EXPECTATIONS) {
+for (const { path, heading } of NEWS_ROUTE_EXPECTATIONS) {
+  test(`news route ${path} renders its page shell`, async ({ page, baseURL }) => {
+    test.skip(
+      Boolean(process.env.PLAYWRIGHT_START_FASTAPI),
+      "Full route sweep runs separately from fixture-backed visual checks."
+    );
     await gotoWithRetry(page, `${baseURL}${path}`);
-    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    await expect(page.getByRole("heading", { name: heading, level: 1, exact: true })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "News navigation" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
     await expect(page.locator("details.news-page-intro summary").first()).toContainText("What this page does");
     await expect(page.getByRole("heading", { name: "Migration In Progress" })).toHaveCount(0);
-  }
-});
+  });
+}
 
 test("news navigation keeps all views reachable without hiding the page content", async ({ page, baseURL }) => {
   await gotoWithRetry(page, `${baseURL}/news/digest`);
@@ -90,6 +95,35 @@ test("news navigation keeps all views reachable without hiding the page content"
   await expect(page).toHaveURL(/\/news\/source-effects$/);
   await expect(page.getByRole("heading", { name: "News Source Effects", level: 1 })).toBeInViewport();
   await expect(page.locator("details.news-browse-menu")).not.toHaveAttribute("open");
+});
+
+test("home and Explore prioritize four visual questions while retaining all research views", async ({ page, baseURL }) => {
+  for (const path of ["/", "/news"]) {
+    await gotoWithRetry(page, `${baseURL}${path}`);
+    await expect(page.locator(".discovery-card")).toHaveCount(4);
+    await expect(page.locator(".discovery-card h3")).toHaveText([
+      "What topics are getting attention?", "How do sources frame the news?",
+      "Which topics look similar?", "How is coverage changing?"
+    ]);
+    const mainNavigation = page.getByRole("navigation", { name: "Main navigation" });
+    await expect(mainNavigation.getByRole("link", { name: "Articles", exact: true })).toHaveAttribute("href", "/news/digest");
+    await expect(mainNavigation.getByRole("link", { name: "Explore", exact: true })).toHaveAttribute("href", "/news");
+    await expect(mainNavigation.locator('a[href="/evaluation"], a[href="/text"]')).toHaveCount(0);
+    await expect(page.locator('.discovery-card:has([data-preview="map"])')).toHaveAttribute(
+      "href", "/news/group-latent-space?group_type=tag#topic-map"
+    );
+    await expect(page.getByText("Lens-based views use only scored articles", { exact: false })).toBeVisible();
+    if (process.env.PLAYWRIGHT_START_FASTAPI) {
+      await expect(page.locator('.discovery-bars[role="img"]')).toBeVisible();
+      await expect(page.locator(".discovery-topic-shortcuts a").first()).toHaveAttribute("href", /\/news\/digest\?tag=/);
+    }
+  }
+  await expect(page.getByRole("navigation", { name: "News navigation" })).toHaveCount(0);
+  const directory = page.locator("details.news-all-views");
+  await expect(directory).not.toHaveAttribute("open");
+  await directory.locator("summary").click();
+  await expect(directory.locator(".news-index-card")).toHaveCount(NEWS_ROUTE_EXPECTATIONS.length);
+  await expect(directory.locator('a[href="/news/raw-json"]')).toBeVisible();
 });
 
 test("home and news navigation fit a narrow screen", async ({ page, baseURL }) => {
@@ -257,7 +291,7 @@ test("event control renders status, diagnostics, and export links", async ({ pag
 
 test("tags page renders decayed momentum diagnostics", async ({ page, baseURL }) => {
   await gotoWithRetry(page, `${baseURL}/news/tags`);
-  await expect(page.getByRole("heading", { name: "News Tags" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Topic attention", level: 1 })).toBeVisible();
 
   const apiErrorHeading = page.getByRole("heading", { name: "API Error" });
   if ((await apiErrorHeading.count()) > 0) {
@@ -276,7 +310,7 @@ test("tags page renders decayed momentum diagnostics", async ({ page, baseURL })
 
 test("trends page renders tag momentum over time", async ({ page, baseURL }) => {
   await gotoWithRetry(page, `${baseURL}/news/trends`);
-  await expect(page.getByRole("heading", { name: "News Trends" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Over time", level: 1 })).toBeVisible();
 
   const apiErrorHeading = page.getByRole("heading", { name: "API Error" });
   if ((await apiErrorHeading.count()) > 0) {
@@ -291,17 +325,17 @@ test("trends page renders tag momentum over time", async ({ page, baseURL }) => 
 test("chart-heavy pages render completed Plotly charts when API is available", async ({ page, baseURL }) => {
   test.setTimeout(60_000);
   const chartPages = [
-    { path: "/news/lens-matrix", heading: "News Lens Matrix" },
+    { path: "/news/lens-matrix", heading: "Compare coverage" },
     { path: "/news/lens-correlations", heading: "News Lens Correlations" },
     { path: "/news/lens-pca", heading: "News Lens PCA" },
-    { path: "/news/trends", heading: "News Trends" },
+    { path: "/news/trends", heading: "Over time" },
     { path: "/news/source-differentiation", heading: "News Source Differentiation" },
     { path: "/news/source-effects", heading: "News Source Effects" },
   ];
 
   for (const { path, heading } of chartPages) {
     await gotoWithRetry(page, `${baseURL}${path}`);
-    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    await expect(page.getByRole("heading", { name: heading, level: 1, exact: true })).toBeVisible();
 
     const apiErrorHeading = page.getByRole("heading", { name: "API Error" });
     if (process.env.PLAYWRIGHT_START_FASTAPI) {
@@ -319,7 +353,7 @@ test("chart-heavy pages render completed Plotly charts when API is available", a
 
 test("group latent space supports source topic and tag views", async ({ page, baseURL }) => {
   await gotoWithRetry(page, `${baseURL}/news/group-latent-space`);
-  await expect(page.getByRole("heading", { name: "News Group Latent Space" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Topic map", level: 1 })).toBeVisible();
 
   const apiErrorHeading = page.getByRole("heading", { name: "API Error" });
   if ((await apiErrorHeading.count()) > 0) {
@@ -337,6 +371,8 @@ test("group latent space supports source topic and tag views", async ({ page, ba
     await expect(page.getByRole("heading", { name: "Component-Defining Tags" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Tag PCA Clusters" })).toBeVisible();
     await expect(page.getByText("Colored by Cluster")).toBeVisible();
+    await expect(page.locator("#topic-map .xtitle")).toHaveText("PC1");
+    await expect(page.locator("#topic-map .ytitle")).toHaveText("PC2");
   }
   await expect(page.getByRole("heading", { name: "Group Centroids" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sources", exact: true })).toBeVisible();
@@ -346,6 +382,9 @@ test("group latent space supports source topic and tag views", async ({ page, ba
   await page.getByRole("link", { name: "Tags", exact: true }).click();
   await expect(page).toHaveURL(/group_type=tag/);
   await expect(page.getByRole("heading", { name: "Group Latent-Space Status" })).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(false);
+  await expect(page.locator("#topic-map")).toHaveCount(1);
 });
 
 test("lens stability exposes ranking controls and chart output", async ({ page, baseURL }) => {

@@ -1,7 +1,8 @@
 export async function fetchNewsFreshness(baseUrl, { fetchImpl = fetch, timeoutMs = 3000 } = {}) {
   const response = await fetchImpl(`${baseUrl}/health/news-freshness`, {
     signal: AbortSignal.timeout(timeoutMs),
-    next: { revalidate: 300 }
+    // Health must reflect the current run, not a stale background revalidation.
+    cache: "no-store"
   });
   const payload = await response.json();
   // The health endpoint deliberately returns 503 when the saved feed is stale.

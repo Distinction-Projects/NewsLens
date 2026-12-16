@@ -7,6 +7,7 @@
     "build": "next build",
     "check:news-renderers": "node scripts/check-news-renderers.mjs",
     "test:news-freshness": "node --test tests/newsFreshness.test.mjs",
+    "test:news-discovery": "node --test tests/newsDiscovery.test.mjs",
     "start": "next start -p 3000",
     "lint": "next lint",
     "e2e:install-browsers": "playwright install chromium",

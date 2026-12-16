@@ -186,7 +186,10 @@ const NEWS_PAGE_LABELS = {
   digest: "Articles",
   stats: "Overview",
   "source-influence": "Source background",
-  "group-latent-space": "Topic and tag maps",
+  tags: "Topic attention",
+  "lens-matrix": "Compare coverage",
+  "group-latent-space": "Topic map",
+  trends: "Over time",
   "event-control": "Shared events",
   "source-tag-matrix": "Source and tag matrix",
   "snapshot-compare": "Compare snapshots",
@@ -196,4 +199,10 @@ const NEWS_PAGE_LABELS = {
 
 export function newsPageLabel(page) {
   return NEWS_PAGE_LABELS[page.slug] || page.title.replace(/^News /, "");
+}
+
+export function newsPageHeading(page) {
+  return ["tags", "lens-matrix", "group-latent-space", "trends"].includes(page.slug)
+    ? newsPageLabel(page)
+    : page.title;
 }

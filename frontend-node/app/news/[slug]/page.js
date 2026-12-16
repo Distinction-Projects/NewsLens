@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getNewsPage } from "../../../lib/newsPages";
+import { getNewsPage, newsPageHeading } from "../../../lib/newsPages";
 import { PageIntro } from "../../../components/news/NewsDashboardPrimitives";
 import { renderNewsPageBody } from "./renderers";
 
@@ -22,7 +22,7 @@ export default async function NewsDetailPage({ params, searchParams }) {
   return (
     <>
       <div className="page-title-row">
-        <h1>{page.title}</h1>
+        <h1>{newsPageHeading(page)}</h1>
       </div>
       <PageIntro summary={page.summary} />
 

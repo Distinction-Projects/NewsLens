@@ -1,13 +1,8 @@
 import Link from "next/link";
-import { getNewsPage, NEWS_PAGE_GROUPS, newsPageLabel } from "../../lib/newsPages";
+import { getNewsPage, NEWS_PAGES, NEWS_PAGE_GROUPS, newsPageLabel } from "../../lib/newsPages";
+import NewsVisualGuide from "../../components/news/NewsVisualGuide";
 
 export const dynamic = "force-dynamic";
-
-const STARTING_POINTS = [
-  { slug: "digest", title: "Read the articles", description: "Browse the collection by source, date, or tag." },
-  { slug: "group-latent-space", title: "Explore topics and tags", description: "See how topics and sources relate across lenses." },
-  { slug: "trends", title: "Follow changes over time", description: "Explore shifts in coverage, tags, and lens values." }
-];
 
 function PageGroup({ group }) {
   return (
@@ -35,25 +30,15 @@ export default function NewsIndexPage() {
       <header className="news-index-heading">
         <p className="section-kicker">NewsLens</p>
         <h1>Explore the news</h1>
-        <p className="muted">Read articles, compare coverage, and explore patterns through different lenses.</p>
+        <p className="muted">Choose a question below, or start by reading the articles behind the charts.</p>
+        <Link href="/news/digest" className="news-nav-link" prefetch={false}>Browse articles</Link>
       </header>
 
-      <section className="news-start-grid" aria-label="Start exploring">
-        {STARTING_POINTS.map((item, index) => (
-          <Link key={item.slug} href={`/news/${item.slug}`} className="news-start-card" prefetch={false}>
-            <span className="section-kicker">0{index + 1}</span>
-            <h2>{item.title}</h2>
-            <p className="muted">{item.description}</p>
-            <span className="news-start-arrow" aria-hidden="true">&rarr;</span>
-          </Link>
-        ))}
-      </section>
+      <NewsVisualGuide />
 
-      {NEWS_PAGE_GROUPS.filter((group) => group.id !== "tools").map((group) => <PageGroup key={group.id} group={group} />)}
-
-      <details className="news-diagnostics">
-        <summary>Data and diagnostics</summary>
-        <PageGroup group={NEWS_PAGE_GROUPS.find((group) => group.id === "tools")} />
+      <details className="news-diagnostics news-all-views">
+        <summary>All {NEWS_PAGES.length} views and research tools</summary>
+        {NEWS_PAGE_GROUPS.map((group) => <PageGroup key={group.id} group={group} />)}
       </details>
     </>
   );
