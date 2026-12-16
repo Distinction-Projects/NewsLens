@@ -8,12 +8,12 @@ import {
   sourceCountsToRows,
   toNumber
 } from "../../lib/newsPageUtils";
-import { EmptyState, SectionHeader, StatCard, StatusBlock, StatusPill } from "./NewsDashboardPrimitives";
+import { EmptyState, ScrollableTable, SectionHeader, StatCard, StatusBlock, StatusPill } from "./NewsDashboardPrimitives";
 
 function ReliabilityMetricTable({ metrics }) {
   const data = asObject(metrics);
   return (
-    <table className="news-table compact">
+    <ScrollableTable label="Source reliability metrics">
       <tbody>
         <tr>
           <th>Articles</th>
@@ -50,7 +50,7 @@ function ReliabilityMetricTable({ metrics }) {
           </td>
         </tr>
       </tbody>
-    </table>
+    </ScrollableTable>
   );
 }
 
@@ -140,7 +140,7 @@ export function SourceReliabilityBlock({ reliability }) {
       {topicRows.length === 0 ? (
         <EmptyState>No topic reliability rows available.</EmptyState>
       ) : (
-        <table className="news-table compact">
+        <ScrollableTable label="Topic reliability">
           <thead>
             <tr>
               <th>Topic</th>
@@ -173,7 +173,7 @@ export function SourceReliabilityBlock({ reliability }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </ScrollableTable>
       )}
       <SectionHeader
         kicker="Tag Slices"
@@ -184,7 +184,7 @@ export function SourceReliabilityBlock({ reliability }) {
       {tagRows.length === 0 ? (
         <EmptyState>No tag reliability rows available.</EmptyState>
       ) : (
-        <table className="news-table compact">
+        <ScrollableTable label="Tag reliability">
           <thead>
             <tr>
               <th>Tag</th>
@@ -217,7 +217,7 @@ export function SourceReliabilityBlock({ reliability }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </ScrollableTable>
       )}
     </div>
   );
@@ -288,7 +288,7 @@ export function SourceDifferentiationBlock({ title, differentiation, confounded 
           ) : null}
         </div>
       ) : null}
-      <table className="news-table compact">
+      <ScrollableTable label="Source differentiation results">
         <tbody>
           <tr>
             <th>Multivariate F</th>
@@ -331,7 +331,7 @@ export function SourceDifferentiationBlock({ title, differentiation, confounded 
             <td>{formatDecimal(classification.p_perm, 4)}</td>
           </tr>
         </tbody>
-      </table>
+      </ScrollableTable>
     </div>
   );
 }
@@ -450,7 +450,7 @@ export function SourceEffectsBlock({ title, effects, confounded = false, maxLens
       {filteredRows.length === 0 ? (
         <EmptyState />
       ) : (
-        <table className="news-table compact">
+        <ScrollableTable label="Lens source effects">
           <thead>
             <tr>
               <th>Lens</th>
@@ -481,7 +481,7 @@ export function SourceEffectsBlock({ title, effects, confounded = false, maxLens
               </tr>
             ))}
           </tbody>
-        </table>
+        </ScrollableTable>
       )}
     </div>
   );

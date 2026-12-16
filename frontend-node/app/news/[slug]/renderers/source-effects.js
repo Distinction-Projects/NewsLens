@@ -14,7 +14,7 @@ import {
   selectedTagSliceFromQuery,
   selectedTopicFromQuery
 } from "../../../../lib/newsPageUtils";
-import { DataModeControls, EmptyState, SectionHeader } from "../../../../components/news/NewsDashboardPrimitives";
+import { DataModeControls, EmptyState, ScrollableTable, SectionHeader } from "../../../../components/news/NewsDashboardPrimitives";
 import { SourceEffectsBlock, SourceReliabilityBlock } from "../../../../components/news/SourceAnalysisBlocks";
 import { normalizedSourceEffectsFilter } from "./shared";
 
@@ -262,7 +262,7 @@ export async function render(searchParams) {
         {topics.length === 0 ? (
           <EmptyState />
         ) : (
-          <table className="news-table compact">
+          <ScrollableTable label="Topic slice overview">
             <thead>
               <tr>
                 <th>Topic</th>
@@ -288,7 +288,7 @@ export async function render(searchParams) {
                 );
               })}
             </tbody>
-          </table>
+          </ScrollableTable>
         )}
       </div>
       <div className="panel">
@@ -305,7 +305,7 @@ export async function render(searchParams) {
         {tagSlices.length === 0 ? (
           <EmptyState />
         ) : (
-          <table className="news-table compact">
+          <ScrollableTable label="Tag slice overview">
             <thead>
               <tr>
                 <th>Tag</th>
@@ -331,7 +331,7 @@ export async function render(searchParams) {
                 );
               })}
             </tbody>
-          </table>
+          </ScrollableTable>
         )}
       </div>
     </>

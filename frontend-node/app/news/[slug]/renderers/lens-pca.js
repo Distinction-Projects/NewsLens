@@ -9,7 +9,7 @@ import {
   toNumber
 } from "../../../../lib/newsPageUtils";
 import PlotlyChart from "../../../../components/PlotlyChart";
-import { DataModeControls, EmptyState, SectionHeader, StatCard, StatusBlock } from "../../../../components/news/NewsDashboardPrimitives";
+import { DataModeControls, EmptyState, ScrollableTable, SectionHeader, StatCard, StatusBlock } from "../../../../components/news/NewsDashboardPrimitives";
 
 export async function render(searchParams) {
   const payload = await fetchStatsForMode(searchParams);
@@ -236,7 +236,7 @@ export async function render(searchParams) {
         {explained.length === 0 ? (
           <EmptyState />
         ) : (
-          <table className="news-table compact">
+          <ScrollableTable label="PCA explained variance">
             <thead>
               <tr>
                 <th>Component</th>
@@ -255,7 +255,7 @@ export async function render(searchParams) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </ScrollableTable>
         )}
       </div>
 
@@ -268,7 +268,7 @@ export async function render(searchParams) {
         {drivers.length === 0 ? (
           <EmptyState />
         ) : (
-          <table className="news-table compact">
+          <ScrollableTable label="PCA lens contributions">
             <thead>
               <tr>
                 <th>Lens</th>
@@ -287,7 +287,7 @@ export async function render(searchParams) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </ScrollableTable>
         )}
       </div>
 
@@ -300,7 +300,7 @@ export async function render(searchParams) {
         {centroids.length === 0 ? (
           <EmptyState />
         ) : (
-          <table className="news-table compact">
+          <ScrollableTable label="PCA source centroids">
             <thead>
               <tr>
                 <th>Source</th>
@@ -319,7 +319,7 @@ export async function render(searchParams) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </ScrollableTable>
         )}
       </div>
 
@@ -345,7 +345,7 @@ export async function render(searchParams) {
               ]}
               layout={{ title: "Silhouette-Like Separation by Source", yaxis: { title: "Mean" } }}
             />
-            <table className="news-table compact">
+            <ScrollableTable label="Source separation diagnostics">
               <thead>
                 <tr>
                   <th>Source</th>
@@ -362,7 +362,7 @@ export async function render(searchParams) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </ScrollableTable>
           </div>
         )}
       </div>
